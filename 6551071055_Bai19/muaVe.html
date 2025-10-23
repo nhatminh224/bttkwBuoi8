@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Mua vé xem phim</title>
+    
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f4f4f4;
+            line-height: 1.6;
+        }
+
+        h2, h3 {
+            color: #333;
+        }
+
+        #ticketForm table {
+            width: 500px;
+            border-collapse: collapse;
+            background-color: #fff;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        #ticketForm td {
+            padding: 10px;
+        }
+
+        #ticketForm label {
+            font-weight: bold;
+            display: block;
+        }
+
+        #ticketForm input[type="text"],
+        #ticketForm select {
+            width: 100%;
+            padding: 8px;
+            box-sizing: border-box; 
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        #ticketForm button {
+            margin-top: 15px;
+            padding: 10px 20px;
+            font-size: 16px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        #ticketForm button:hover {
+            background-color: #0056b3;
+        }
+
+        .error {
+            color: red;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+
+        table.receipt-info, table.receipt-details {
+            width: 450px;
+            margin-top: 15px;
+            border-collapse: collapse;
+            background-color: #fff;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        table.receipt-info td,
+        table.receipt-details th,
+        table.receipt-details td {
+            border: 1px solid #ddd;
+            padding: 12px;
+        }
+
+        table.receipt-info td:first-child {
+            font-weight: bold;
+            width: 35%;
+        }
+
+        .receipt-details-header {
+            margin-top: 30px;
+        }
+
+        table.receipt-details th {
+            background-color: #f0f0f0;
+            text-align: left;
+        }
+
+        table.receipt-details tfoot th {
+            font-size: 1.1em;
+        }
+
+        table.receipt-details tfoot th#infoTongTien {
+            text-align: right;
+            font-weight: bold;
+            color: #d9534f;
+        }
+
+        table.receipt-details td:last-child {
+            text-align: right;
+        }
+    </style>
+</head>
+<body>
+    <h2>Mua vé</h2>
+    
+    <form id="ticketForm">
+        <table>
+            <tr>
+                <td><label for="khachHang">Khách hàng:</label></td>
+                <td><input type="text" id="khachHang" required></td>
+            </tr>
+            <tr>
+                <td><label for="ngayChieu">Ngày chiếu:</label></td>
+                <td><input type="text" id="ngayChieu" placeholder="dd/mm/yyyy" required></td>
+            </tr>
+            <tr>
+                <td><label for="phim">Phim:</label></td>
+                <td>
+                    <select id="phim" required>
+                        <option value="">-- Chọn phim --</option>
+                        <option>Jujutsu Kaisen</option>
+                        <option>Chainsaw Man</option>
+                        <option>One Piece</option>
+                        <option>Kimetsu No Yaiba</option>
+                    </select>
+                </td>
+            </tr>
+            <tr>
+                <td><label for="suatChieu">Suất chiếu:</label></td>
+                <td>
+                    <select id="suatChieu" required>
+                        <option value="">-- Chọn suất --</option>
+                        <option value="45000">9h - 12h</option>
+                        <option value="45000">13h - 16h</option>
+                        <option value="55000">17h - 20h</option>
+                        <option value="35000">22h - 2h</option>
+                    </select>
+                </td>
+            </tr>
+            <tr>
+                <td><label for="phongChieu">Phòng chiếu:</label></td>
+                <td>
+                    <select id="phongChieu" required>
+                        <option value="">-- Chọn phòng --</option>
+                        <option value="1.0">đồng</option>
+                        <option value="1.2">bạc</option>
+                        <option value="1.5">vàng</option>
+                        <option value="2.0">kim cương</option>
+
+                    </select>
+                </td>
+            </tr>
+            <tr>
+                <td><label for="chonGhe">Chọn chỗ ngồi:</label></td>
+                <td>
+                    <select id="chonGhe" multiple required size="4">
+                        <option>Ghế 1</option>
+                        <option>Ghế 2</option>
+                        <option>Ghế 3</option>
+                        <option>Ghế 4</option>
+                        <option>Ghế 5</option>
+                        <option>Ghế 6</option>
+                    </select>
+                </td>
+            </tr>
+        </table>
+        
+        <button type="submit">Mua vé</button>
+        <div id="errorMessage" class="error"></div>
+    </form>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            
+            document.getElementById('ticketForm').addEventListener('submit', function(e) {
+                e.preventDefault(); 
+            
+                const khachHang = document.getElementById('khachHang').value;
+                const ngayChieu = document.getElementById('ngayChieu').value;
+            
+                const phimSelect = document.getElementById('phim');
+                const phim = phimSelect.options[phimSelect.selectedIndex].text;
+            
+                const suatChieuSelect = document.getElementById('suatChieu');
+                const suatChieuText = suatChieuSelect.options[suatChieuSelect.selectedIndex].text;
+                const giaSuatChieu = parseFloat(suatChieuSelect.value);
+            
+                const phongChieuSelect = document.getElementById('phongChieu');
+                const phongChieuText = phongChieuSelect.options[phongChieuSelect.selectedIndex].text;
+                const heSoPhong = parseFloat(phongChieuSelect.value);
+            
+                const gheSelect = document.getElementById('chonGhe');
+                const selectedGhe = Array.from(gheSelect.selectedOptions).map(option => option.text);
+            
+                const errorDiv = document.getElementById('errorMessage');
+                if (selectedGhe.length === 0) {
+                    errorDiv.textContent = 'Vui lòng chọn ít nhất 1 ghế.';
+                    return;
+                }
+                errorDiv.textContent = '';
+            
+                const giaVeDon = giaSuatChieu * heSoPhong;
+                const soLuongVe = selectedGhe.length;
+                const tongTien = giaVeDon * soLuongVe;
+            
+                const ticketInfo = {
+                    khachHang: khachHang,
+                    ngayChieu: ngayChieu,
+                    phim: phim,
+                    suatChieu: suatChieuText,
+                    phongChieu: phongChieuText,
+                    ghe: selectedGhe,
+                    giaVeDon: giaVeDon,
+                    tongTien: tongTien
+                };
+            
+                sessionStorage.setItem('ticketInfo', JSON.stringify(ticketInfo));
+                
+                window.open('ticket.html', '_blank'); 
+            });
+        });
+    </script>
+</body>
+</html>

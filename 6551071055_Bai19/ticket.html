@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Thông tin vé</title>
+    
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f4f4f4;
+            line-height: 1.6;
+        }
+
+        h2, h3 {
+            color: #333;
+        }
+
+        #ticketForm table {
+            width: 500px;
+            border-collapse: collapse;
+            background-color: #fff;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        #ticketForm td { padding: 10px; }
+        #ticketForm label { font-weight: bold; display: block; }
+        #ticketForm input[type="text"],
+        #ticketForm select {
+            width: 100%;
+            padding: 8px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        #ticketForm button {
+            margin-top: 15px; padding: 10px 20px; font-size: 16px;
+            background-color: #007bff; color: white;
+            border: none; border-radius: 4px; cursor: pointer;
+        }
+        #ticketForm button:hover { background-color: #0056b3; }
+        .error { color: red; margin-top: 10px; font-weight: bold; }
+
+        table.receipt-info, table.receipt-details {
+            width: 450px;
+            margin-top: 15px;
+            border-collapse: collapse;
+            background-color: #fff;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        table.receipt-info td,
+        table.receipt-details th,
+        table.receipt-details td {
+            border: 1px solid #ddd;
+            padding: 12px;
+        }
+
+        table.receipt-info td:first-child {
+            font-weight: bold;
+            width: 35%;
+        }
+
+        .receipt-details-header {
+            margin-top: 30px;
+        }
+
+        table.receipt-details th {
+            background-color: #f0f0f0;
+            text-align: left;
+        }
+
+        table.receipt-details tfoot th {
+            font-size: 1.1em;
+        }
+
+        table.receipt-details tfoot th#infoTongTien {
+            text-align: right;
+            font-weight: bold;
+            color: #d9534f;
+        }
+
+        table.receipt-details td:last-child {
+            text-align: right;
+        }
+    </style>
+</head>
+<body>
+    <h2>Thông tin vé</h2>
+    
+    <table class="receipt-info">
+        <tr>
+            <td>Khách hàng</td>
+            <td id="infoKhachHang"></td>
+        </tr>
+        <tr>
+            <td>Ngày chiếu</td>
+            <td id="infoNgayChieu"></td>
+        </tr>
+        <tr>
+            <td>Phim</td>
+            <td id="infoPhim"></td>
+        </tr>
+        <tr>
+            <td>Suất chiếu</td>
+            <td id="infoSuatChieu"></td>
+        </tr>
+        <tr>
+            <td>Phòng chiếu</td>
+            <td id="infoPhongChieu"></td>
+        </tr>
+    </table>
+
+    <h3 class="receipt-details-header">Chi tiết vé</h3>
+    <table class="receipt-details">
+        <thead>
+            <tr>
+                <th>Ghế</th>
+                <th>Giá vé</th>
+            </tr>
+        </thead>
+        <tbody id="chiTietGhe">
+            </tbody>
+        <tfoot>
+            <tr>
+                <th>Tổng tiền</th>
+                <th id="infoTongTien"></th>
+            </tr>
+        </tfoot>
+    </table>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            
+            const ticketData = sessionStorage.getItem('ticketInfo');
+
+            if (ticketData) {
+                const info = JSON.parse(ticketData);
+
+                document.getElementById('infoKhachHang').textContent = info.khachHang;
+                document.getElementById('infoNgayChieu').textContent = info.ngayChieu;
+                document.getElementById('infoPhim').textContent = info.phim;
+                document.getElementById('infoSuatChieu').textContent = info.suatChieu;
+                document.getElementById('infoPhongChieu').textContent = info.phongChieu;
+
+                const currencyFormatter = new Intl.NumberFormat('vi-VN', {
+                    style: 'currency',
+                    currency: 'VND'
+                });
+
+                const chiTietBody = document.getElementById('chiTietGhe');
+                const giaVeFormatted = currencyFormatter.format(info.giaVeDon);
+
+                info.ghe.forEach(ghe => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>${ghe}</td>
+                        <td>${giaVeFormatted}</td>
+                    `;
+                    chiTietBody.appendChild(tr);
+                });
+
+                const tongTienFormatted = currencyFormatter.format(info.tongTien);
+                document.getElementById('infoTongTien').textContent = tongTienFormatted;
+
+            } else {
+                document.body.innerHTML = '<h2>Không tìm thấy thông tin vé. Vui lòng đặt vé từ trang chủ.</h2>';
+            }
+        });
+    </script>
+</body>
+</html>

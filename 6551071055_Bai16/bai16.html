@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Câu 16 - Quản lý user</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; }
+        table, th, td { border: 1px solid #ccc; border-collapse: collapse; }
+        th, td { padding: 8px; text-align: left; }
+        input[type="text"], input[type="email"], button { padding: 8px; margin: 5px; }
+        #errorMessages { color: red; margin: 10px 5px; }
+    </style>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+</head>
+<body>
+
+    <h2>Quản lý thông tin user</h2>
+
+    <div>
+        <input type="text" id="txtName" placeholder="Name">
+        <input type="email" id="txtEmail" placeholder="Email Address">
+        <input type="text" id="txtBirthdate" placeholder="Birthdate">
+        <button id="btnAddRow">Add Row</button>
+    </div>
+    <div id="errorMessages"></div>
+
+    <table style="width: 60%; margin-top: 20px;">
+        <thead>
+            <tr>
+                <th>Select</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Birthdate</th>
+            </tr>
+        </thead>
+        <tbody id="userTableBody">
+            </tbody>
+    </table>
+    <button id="btnDeleteRow" style="margin-top: 10px;">Delete Row</button>
+
+    <script>
+        $(document).ready(function() {
+
+            function isValidEmail(email) {
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                return emailRegex.test(email);
+            }
+
+            function isValidBirthdate(date) {
+                const dateRegex = /^(0[1-9]|[12][0-9]|3[01])\/(0[1-9]|1[0-2])$/;
+                return dateRegex.test(date);
+            }
+
+            $("#btnAddRow").click(function() {
+                let name = $("#txtName").val().trim();
+                let email = $("#txtEmail").val().trim();
+                let birthdate = $("#txtBirthdate").val().trim();
+                let errorMsg = "";
+
+                if (name === "" || email === "" || birthdate === "") {
+                    errorMsg = "Vui lòng nhập đầy đủ thông tin.";
+                } else if (!isValidEmail(email)) {
+                    errorMsg = "Định dạng Email không hợp lệ.";
+                } else if (!isValidBirthdate(birthdate)) {
+                    errorMsg = "Định dạng Ngày sinh phải là dd/mm";
+                }
+
+                if (errorMsg !== "") {
+                    $("#errorMessages").text(errorMsg);
+                } else {
+                    $("#errorMessages").text("");
+
+                    let newRow = `
+                        <tr>
+                            <td><input type="checkbox" class="chkSelect"></td>
+                            <td>${name}</td>
+                            <td>${email}</td>
+                            <td>${birthdate}</td>
+                        </tr>
+                    `;
+
+                    $("#userTableBody").append(newRow);
+
+                    $("#txtName").val("");
+                    $("#txtEmail").val("");
+                    $("#txtBirthdate").val("");
+                }
+            });
+
+            $("#btnDeleteRow").click(function() {
+                $("#userTableBody .chkSelect:checked").each(function() {
+                    $(this).closest('tr').remove();
+                });
+            });
+
+        });
+    </script>
+
+</body>
+</html>

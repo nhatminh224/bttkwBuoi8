@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Câu 20 - Slideshow (Tất cả trong 1)</title>
+    
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f0f0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            padding-top: 20px;
+        }
+
+        /* 1. Container chính */
+        .slideshow-container {
+            position: relative; /* Để định vị các mũi tên */
+            width: 90%;
+            max-width: 1000px; /* Giới hạn chiều rộng tối đa */
+            margin: auto;
+            border: 2px solid #ddd;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        /* 2. Khung nhìn (che ảnh thừa) */
+        .slideshow-viewport {
+            width: 100%;
+            overflow: hidden; /* Đây là mấu chốt! */
+        }
+
+        /* 3. Dải ảnh (chứa tất cả ảnh) */
+        .slideshow-inner {
+            display: flex; /* Xếp các ảnh theo hàng ngang */
+            
+            /* Hiệu ứng trượt mượt mà */
+            transition: transform 0.5s ease-in-out; 
+        }
+
+        /* 4. Từng ảnh một */
+        .slide-item {
+            /* flex-basis: 20% -> 100% / 5 ảnh = 20%
+               flex-shrink: 0 -> Không co lại
+               flex-grow: 0 -> Không dãn ra
+            */
+            flex: 0 0 20%; 
+            box-sizing: border-box; /* Để padding không ảnh hưởng kích thước */
+            padding: 10px;
+        }
+
+        .slide-item img {
+            width: 100%; /* Ảnh tự vừa với item */
+            display: block;
+            border-radius: 5px;
+        }
+
+        /* 5. Các mũi tên */
+        .arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%); /* Căn giữa theo chiều dọc */
+            background-color: rgba(0, 0, 0, 0.5);
+            color: white;
+            border: none;
+            font-size: 24px;
+            font-weight: bold;
+            padding: 10px 15px;
+            cursor: pointer;
+            border-radius: 5px;
+            z-index: 10;
+        }
+
+        .arrow:hover {
+            background-color: rgba(0, 0, 0, 0.8);
+        }
+
+        #btnPrev {
+            left: 10px;
+        }
+
+        #btnNext {
+            right: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>Slideshow Ảnh</h2>
+
+    <div class="slideshow-container">
+        
+        <div class="slideshow-viewport">
+            <div class="slideshow-inner">
+                
+                <div class="slide-item">
+                    <img src="b80.jpg" alt="Ảnh 1">
+                </div>
+                <div class="slide-item">
+                    <img src="b89.jpg" alt="Ảnh 2">
+                </div>
+                <div class="slide-item">
+                    <img src="b82.jpg" alt="Ảnh 3">
+                </div>
+                <div class="slide-item">
+                    <img src="b83.jpg" alt="Ảnh 4">
+                </div>
+                <div class="slide-item">
+                    <img src="b84.jpg" alt="Ảnh 5">
+                </div>
+                <div class="slide-item">
+                    <img src="b85.jpg" alt="Ảnh 6">
+                </div>
+                <div class="slide-item">
+                    <img src="b86.jpg" alt="Ảnh 7">
+                </div>
+                <div class="slide-item">
+                    <img src="b87.jpg" alt="Ảnh 8">
+                </div>
+
+            </div> </div> <button class="arrow" id="btnPrev">&lt;</button>
+        <button class="arrow" id="btnNext">&gt;</button>
+
+    </div> <script>
+        $(document).ready(function() {
+
+            const $inner = $('.slideshow-inner');
+            const $items = $('.slide-item');
+            const totalItems = $items.length;
+            const visibleItems = 5;
+            
+            const maxIndex = totalItems - visibleItems; 
+            
+            const itemWidthPercent = 100 / visibleItems; 
+            
+            let currentIndex = 0; 
+            let autoScrollInterval; 
+
+            function moveTo(index) {
+                let newLeftPercent = -index * itemWidthPercent;
+                $inner.css('transform', 'translateX(' + newLeftPercent + '%)');
+            }
+
+            function showNext() {
+                currentIndex++; 
+                
+                // Nếu trượt quá ảnh cuối cùng, quay lại ảnh đầu
+                if (currentIndex > maxIndex) {
+                    currentIndex = 0;
+                }
+                moveTo(currentIndex);
+            }
+
+            function showPrev() {
+                currentIndex--; // Giảm index
+                
+                // Nếu trượt về trước ảnh đầu tiên, nhảy đến ảnh cuối
+                if (currentIndex < 0) {
+                    currentIndex = maxIndex;
+                }
+                moveTo(currentIndex);
+            }
+
+            // === TỰ ĐỘNG TRƯỢT (AUTOPLAY) ===
+            function startAutoScroll() {
+                // Cứ mỗi 3 giây (3000ms), gọi hàm showNext
+                autoScrollInterval = setInterval(showNext, 3000);
+            }
+
+            function stopAutoScroll() {
+                clearInterval(autoScrollInterval);
+            }
+
+            // === GÁN SỰ KIỆN ===
+
+            // 1. Gán sự kiện click cho 2 mũi tên
+            $('#btnNext').click(function() {
+                showNext();
+            });
+
+            $('#btnPrev').click(function() {
+                showPrev();
+            });
+
+            // 2. Tự động dừng khi di chuột vào slideshow
+            $('.slideshow-container').hover(
+                function() { // Khi di chuột vào (hover in)
+                    stopAutoScroll();
+                },
+                function() { // Khi di chuột ra (hover out)
+                    startAutoScroll();
+                }
+            );
+
+            // 3. Khởi động slideshow khi trang tải xong
+            startAutoScroll();
+
+        });
+    </script>
+</body>
+</html>
